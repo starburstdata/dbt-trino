@@ -1,0 +1,7 @@
+kind: Fixes
+body: Drop a leftover unit test temp table before running the unit test, so a run that failed midway no longer makes later runs fail with TABLE_ALREADY_EXISTS
+time: 2026-12-08T15:18:18.019975+09:00
+custom:
+    Author: dawit0905
+    Issue: "524"
+    PR: "565"
