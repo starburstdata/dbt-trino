@@ -1,0 +1,7 @@
+kind: Fixes
+body: Treat Trino `number` columns as numeric in `TrinoColumn.is_numeric()` and `is_number()`
+time: 2026-12-26T15:26:00.000000+00:00
+custom:
+  Author: Yuki638
+  Issue: "570"
+  PR: "571"
