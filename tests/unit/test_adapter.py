@@ -718,6 +718,30 @@ class TestTrinoColumn(unittest.TestCase):
         assert col.is_number() is False
         assert col.is_numeric() is False
 
+    def test_number(self):
+        for raw_type in ("number", "NUMBER"):
+            col = TrinoColumn.from_description("my_col", raw_type)
+            assert col.column == "my_col"
+            assert col.dtype == raw_type
+            assert col.data_type == raw_type
+            assert col.numeric_precision is None
+            assert col.numeric_scale is None
+            assert col.is_numeric() is True
+            assert col.is_number() is True
+            assert col.is_string() is False
+            assert col.is_integer() is False
+            assert col.is_float() is False
+
+    def test_decimal(self):
+        col = TrinoColumn.from_description("my_col", "decimal(10, 2)")
+        assert col.column == "my_col"
+        assert col.dtype == "decimal"
+        assert col.numeric_precision == 10
+        assert col.numeric_scale == 2
+        assert col.data_type == "decimal(10,2)"
+        assert col.is_numeric() is True
+        assert col.is_number() is True
+
 
 class TestQueryRouting(TestCase):
     """Per-model `client_tags` / `http_headers`, as used for query routing.

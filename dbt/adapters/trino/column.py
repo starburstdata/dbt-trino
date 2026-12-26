@@ -46,7 +46,7 @@ class TrinoColumn(Column):
         ]
 
     def is_numeric(self) -> bool:
-        return self.dtype.lower() == "decimal"
+        return self.dtype.lower() in ["decimal", "number"]
 
     @classmethod
     def string_type(cls, size: int) -> str:
