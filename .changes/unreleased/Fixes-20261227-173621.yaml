@@ -1,0 +1,7 @@
+kind: Fixes
+body: Fix seeds failing when a char, json or other typed value contains a single quote
+time: 2026-12-27T12:06:21.000000Z
+custom:
+    Author: Shubham0523
+    Issue: "572"
+    PR: "573"
