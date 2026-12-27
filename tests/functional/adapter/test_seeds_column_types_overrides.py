@@ -20,6 +20,7 @@ integer_example,tinyint_example,smallint_example,bigint_example,real_example,dou
 
 string_type = """varchar_example,varchar_n_example,char_example,char_n_example,varbinary_example,json_example
 test,abc,d,ghi,65683F,"{""k1"":1,""k2"":23,""k3"":456}"
+O'Brien,it's,',O'Neil,65683F,"{""name"":""O'Brien""}"
 ,,,,,
 """.lstrip()
 
