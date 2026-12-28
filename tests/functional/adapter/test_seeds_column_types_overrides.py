@@ -145,3 +145,19 @@ class TestSeedsColumnTypesOverrides:
                 ("varchar_n_example", "varchar", 10, None, None),
             ],
         }
+
+        # values with an apostrophe are stored as they are in the CSV file
+        row = project.run_sql(
+            f"""
+            select
+                varchar_example,
+                varchar_n_example,
+                char_example,
+                trim(char_n_example),
+                json_extract_scalar(json_example, '$.name')
+            from {project.test_schema}.string_type
+            where varchar_example = 'O''Brien'
+            """,
+            fetch="one",
+        )
+        assert tuple(row) == ("O'Brien", "it's", "'", "O'Neil", "O'Brien")
