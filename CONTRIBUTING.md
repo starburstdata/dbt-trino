@@ -197,7 +197,7 @@ The query routing tests can also run against a real Starburst Control Plane (Por
 in front of two SEP clusters, using `docker-compose-starburst-routing.yml`. This is a
 separate, opt-in fixture only for those routing tests - `make start-starburst` and the
 regular test suite are unaffected and still need no license. Unlike the single-cluster
-setup above, the Portal and SEP images used here (`482-e.1`) are distributed through
+setup above, the Portal and SEP images used here (`2026.6.5`) are distributed through
 Starburst's private Harbor registry, not Docker Hub, so this needs a Harbor login:
 
 ```sh

@@ -31,7 +31,7 @@ services:
   # Starburst Control Plane: proxies to the two SEP clusters below and routes
   # each query to one of them based on its X-Trino-Client-Tags header.
   portal:
-    image: "harbor.starburstdata.net/starburstdata/starburst-portal:482-e.1"
+    image: "harbor.starburstdata.net/starburstdata/starburst-portal:2026.6.5"
     ports:
       - "127.0.0.1:8090:8080"
     volumes:
@@ -43,7 +43,7 @@ services:
         condition: service_healthy
 
   sep1:
-    image: "starburstdata/starburst-enterprise:482-e.1"
+    image: "starburstdata/starburst-enterprise:2026.6.5"
     ports:
       - "8081:8080"
     volumes:
@@ -61,7 +61,7 @@ services:
         condition: service_healthy
 
   sep2:
-    image: "starburstdata/starburst-enterprise:482-e.1"
+    image: "starburstdata/starburst-enterprise:2026.6.5"
     ports:
       - "8082:8080"
     volumes:
