@@ -37,7 +37,7 @@ This repository represents a fork of the [dbt-presto](https://github.com/dbt-lab
 
 ## Compatibility
 
-This dbt plugin has been tested against `Trino` version `478`, `Starburst Enterprise` version `482-e.1` and `Starburst Galaxy`.
+This dbt plugin has been tested against `Trino` version `483`, `Starburst Enterprise` version `2026.6.5` and `Starburst Galaxy`.
 
 ## Setup & Configuration
 

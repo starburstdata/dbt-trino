@@ -117,4 +117,6 @@ jobs:
 
       - name: Remove container on failure
         if: failure()
+        env:
+          STARBURST_LICENSE_PATH: ${{ runner.temp }}/starburstdata.license
         run: ./docker/remove_${{ matrix.engine }}.bash || true

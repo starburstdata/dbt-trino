@@ -56,9 +56,9 @@ BACKENDS = [
 ]
 # The tag key that surfaces the client's X-Trino-Client-Tags header, as
 # opposed to a custom tag an auto-tagging rule would derive.
-CLIENT_TAG_KEY = "clientTag"
+CLIENT_TAG_KEY = "system.request.clientTag"
 # Always present (see module docstring): what the default rule matches on.
-SOURCE_TAG_KEY = "source"
+SOURCE_TAG_KEY = "system.request.source"
 
 ROUTING_VARS = [
     "DBT_TESTS_STARBURST_ROUTING_TAG_A",
@@ -173,10 +173,34 @@ def create_routing_rule(existing_rules, name, priority, group, tag_key, operator
     )
 
 
+def ensure_cluster_groups():
+    """Ensure each backend's cluster group exists before registering backends.
+
+    Starting in 2026.6, POST /public/api/v1/backend requires the target
+    cluster group to exist beforehand.
+    """
+    existing = {
+        group["name"]: group
+        for group in (portal_request("GET", "/public/api/v1/clusterGroup") or {}).get("result", [])
+    }
+    for backend in BACKENDS:
+        group = backend["group"]
+        if group in existing:
+            continue
+        print(f"Creating cluster group '{group}'...")
+        portal_request(
+            "POST",
+            "/public/api/v1/clusterGroup",
+            {"name": group, "concurrencyLimit": 100},
+            ignore_conflict=True,
+        )
+
+
 def command_register(args):
     """Register sep1 and sep2 as backends and add a routing rule per tag."""
     require(ROUTING_VARS)
     wait_for_portal()
+    ensure_cluster_groups()
 
     for backend in BACKENDS:
         print(f"Registering {backend['name']} in routing group '{backend['group']}'...")
@@ -216,6 +240,19 @@ def command_register(args):
         rule["name"]: rule
         for rule in (portal_request("GET", "/public/api/v1/routingRule") or {}).get("result", [])
     }
+    # 2026.6 seeds a catch-all "Default routing" rule at priority 1 pointing at
+    # the empty "adhoc" group, which shadows our priority 10/20 rules (lower
+    # number wins). Remove it so our rules below own routing.
+    seeded_default = existing_rules.get("Default routing")
+    if (
+        seeded_default is not None
+        and seeded_default.get("action", {}).get("type") == "routeToDefaultGroup"
+        and not seeded_default.get("condition", {}).get("orClauses")
+    ):
+        print("Removing seeded 'Default routing' rule...")
+        portal_request("DELETE", f"/public/api/v1/routingRule/{seeded_default['routingRuleId']}")
+        del existing_rules["Default routing"]
+
     print("\nCreating routing rules:")
     for priority, tag, backend in zip((10, 20), tags, BACKENDS):
         print(f"  '{tag}' -> routing group '{backend['group']}'")
