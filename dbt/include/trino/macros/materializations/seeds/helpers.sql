@@ -13,7 +13,7 @@
       {%- if item is not none and item is string and 'interval' in match_type.group(1) -%}
         {%- do values.append((none, match_type.group(1).upper() ~ " " ~ item)) -%}
       {%- elif item is not none and item is string and 'varchar' not in type.lower() -%}
-        {%- do values.append((none, match_type.group(1).upper() ~ " '" ~ item ~ "'")) -%}
+        {%- do values.append((none, match_type.group(1).upper() ~ " '" ~ item | replace("'", "''") ~ "'")) -%}
       {%- elif item is not none and 'varchar' in type.lower() -%}
         {%- do values.append((get_binding_char(), item|string())) -%}
       {%- else -%}

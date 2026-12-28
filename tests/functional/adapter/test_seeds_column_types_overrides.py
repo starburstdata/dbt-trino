@@ -20,6 +20,7 @@ integer_example,tinyint_example,smallint_example,bigint_example,real_example,dou
 
 string_type = """varchar_example,varchar_n_example,char_example,char_n_example,varbinary_example,json_example
 test,abc,d,ghi,65683F,"{""k1"":1,""k2"":23,""k3"":456}"
+O'Brien,it's,',O'Neil,65683F,"{""name"":""O'Brien""}"
 ,,,,,
 """.lstrip()
 
@@ -144,3 +145,19 @@ class TestSeedsColumnTypesOverrides:
                 ("varchar_n_example", "varchar", 10, None, None),
             ],
         }
+
+        # values with an apostrophe are stored as they are in the CSV file
+        row = project.run_sql(
+            f"""
+            select
+                varchar_example,
+                varchar_n_example,
+                char_example,
+                trim(char_n_example),
+                json_extract_scalar(json_example, '$.name')
+            from {project.test_schema}.string_type
+            where varchar_example = 'O''Brien'
+            """,
+            fetch="one",
+        )
+        assert tuple(row) == ("O'Brien", "it's", "'", "O'Neil", "O'Brien")
